@@ -64,32 +64,51 @@ Trabajaremos con *LliureX 23*. Consulta la teoría, los ejemplos y los archivos 
 
 Los siguientes temas se irán habilitando durante el curso.
 
-[cols="2,3,5,1",options="header"]
+[cols="2,3,5,1,1",options="header"]
 |===
-|Tema |Incidencia de CAOS, S.L. |Qué aprenderás |Duración aprox.
+|Tema |Incidencia de CAOS, S.L. |Qué aprenderás |RA |Duración aprox.
 
-|1. SOS: supervivencia en el caos digital |Archivos desordenados, software mal gestionado y correos imposibles. |Ofimática, suites, licencias, instalación, organización de archivos, PDF, capturas, imagen básica, correo básico e incidencias. |2 semanas
+|1. SOS: supervivencia en el caos digital |Archivos desordenados, software mal gestionado y correos imposibles. |Ofimática, suites, licencias, instalación, organización de archivos, PDF, capturas, imagen básica, correo básico e incidencias. |RA1, RA9 |2 semanas
 
-// |2. Documento_FINAL_definitivo_ahora_si.docx |Administración tiene documentos incoherentes y mal formateados. |Procesador de textos: edición, formato, párrafos, página, tablas, imágenes, revisión, impresión y PDF. |4 semanas
+|2. Documento_FINAL_definitivo_ahora_si.docx |Administración tiene documentos incoherentes y mal formateados. |Procesador de textos: edición, formato, párrafos, página, tablas, imágenes, revisión, impresión y PDF. |RA2 |4 semanas
 
-// |3. Documentos que trabajan solos |La empresa repite manualmente cientos de documentos. |Estilos, documentos largos, índices, plantillas, campos, formularios, combinación de correspondencia y automatización. |3 semanas
+|3. Documentos que trabajan solos |La empresa repite manualmente cientos de documentos. |Estilos, documentos largos, índices, plantillas, campos, formularios, combinación de correspondencia y automatización. |RA2 |3 semanas
 
-// |4. #¡VALOR!: las cuentas no cuadran |Ventas, impuestos, descuentos y gastos producen resultados incorrectos. |Hoja de cálculo: fórmulas, referencias, funciones básicas, estadísticas, texto, lógica, fecha/hora y formato condicional. |5 semanas
+|4. +#¡VALOR!+: las cuentas no cuadran |Ventas, impuestos, descuentos y gastos producen resultados incorrectos. |Hoja de cálculo: fórmulas, referencias, funciones básicas, estadísticas, texto, lógica, fecha/hora y formato condicional. |RA3 |5 semanas
 
-// |5. Tenemos datos, pero nadie sabe qué significan |Dirección tiene muchos datos y ninguna información útil. |Búsqueda, lógica combinada, errores, filtros, tablas, validación, gráficos, importación, tablas dinámicas y automatización. |4 semanas
+|5. Tenemos datos, pero nadie sabe qué significan |Dirección tiene muchos datos y ninguna información útil. |Búsqueda, lógica combinada, errores, filtros, tablas, validación, gráficos, importación, tablas dinámicas y automatización. |RA3 |4 semanas
 
-// |6. Tenemos 847 clientes y cuatro se llaman igual |Los datos de clientes están duplicados y repartidos en múltiples archivos. |Bases de datos: tablas, campos, claves, relaciones, consultas, formularios, informes e importación/exportación. |4 semanas
+|6. Tenemos 847 clientes y cuatro se llaman igual |Los datos de clientes están duplicados y repartidos en múltiples archivos. |Bases de datos: tablas, campos, claves, relaciones, consultas, formularios, informes e importación/exportación. |RA4 |4 semanas
 
-// |7. Marketing ha vuelto a hacerlo |Imágenes pixeladas, enormes, deformadas o en formatos incorrectos. |Imagen digital: resolución, formatos, compresión, recorte, capas, color, transparencia, fondos y exportación. |3 semanas
+// |7. Marketing ha vuelto a hacerlo |Imágenes pixeladas, enormes, deformadas o en formatos incorrectos. |Imagen digital: resolución, formatos, compresión, recorte, capas, color, transparencia, fondos y exportación. |RA5 |3 semanas
 
-// |8. Necesitamos un vídeo para ayer |Hay material audiovisual disperso y la dirección necesita un vídeo urgente. |Vídeo digital, Kdenlive, proyecto, línea de tiempo, cortes, audio, títulos, transiciones, efectos y exportación. |4 semanas
+// |8. Necesitamos un vídeo para ayer |Hay material audiovisual disperso y la dirección necesita un vídeo urgente. |Vídeo digital, Kdenlive, proyecto, línea de tiempo, cortes, audio, títulos, transiciones, efectos y exportación. |RA6, RA9 |4 semanas
 
-// |9. Mañana viene dirección |Hay que presentar resultados sin hacer una presentación infumable. |Diseño, estructura, tipografía, color, gráficos, multimedia, animaciones, interactividad y exposición. |2 semanas
+// |9. Mañana viene dirección |Hay que presentar resultados sin hacer una presentación infumable. |Diseño, estructura, tipografía, color, gráficos, multimedia, animaciones, interactividad y exposición. |RA7 |2 semanas
 
-// |10. 243 correos sin leer |La comunicación interna está fuera de control. |Correo profesional, SMTP/IMAP/POP, contactos, reglas, filtros, seguridad, calendario, citas y reuniones. |2 semanas
+// |10. 243 correos sin leer |La comunicación interna está fuera de control. |Correo profesional, SMTP/IMAP/POP, contactos, reglas, filtros, seguridad, calendario, citas y reuniones. |RA8 |2 semanas
 
-// |11. INCIDENTE CRÍTICO |Varios departamentos fallan a la vez y nadie indica qué programa utilizar. |Integración de todo el módulo: diagnóstico, elección de herramientas, resolución, documentación y soporte al usuario. |2 semanas
+// |11. INCIDENTE CRÍTICO |Varios departamentos fallan a la vez y nadie indica qué programa utilizar. |Integración de todo el módulo: diagnóstico, elección de herramientas, resolución, documentación y soporte al usuario. |RA9, RA1, RA2 |2 semanas
 
+|===
+
+[[ra]]
+=== Resultados de aprendizaje (RA)
+
+Los *resultados de aprendizaje* son lo que tienes que demostrar al terminar el módulo. Cada tema trabaja uno o varios, y al principio de cada tema verás cuáles y con qué criterios de evaluación. Las notas de las actividades evaluables se agrupan por RA.
+
+[cols="1,6,2",options="header"]
+|===
+|RA |Qué tienes que demostrar |Temas
+|RA1 |Instalas y actualizas aplicaciones ofimáticas, interpretando especificaciones y describiendo los pasos a seguir en el proceso. |1 y 11
+|RA2 |Elaboras documentos y plantillas, describiendo y aplicando las opciones avanzadas de procesadores de textos. |2, 3 y 11
+|RA3 |Elaboras documentos y plantillas de cálculo, describiendo y aplicando opciones avanzadas de hojas de cálculo. |4 y 5
+|RA4 |Elaboras documentos con bases de datos ofimáticas, describiendo y aplicando operaciones de manipulación de datos. |6
+|RA5 |Manipulas imágenes digitales, analizando las posibilidades de distintos programas y aplicando técnicas de captura y edición básicas. |7
+|RA6 |Manipulas secuencias de vídeo, analizando las posibilidades de distintos programas y aplicando técnicas de captura y edición básicas. |8
+|RA7 |Elaboras presentaciones multimedia, describiendo y aplicando normas básicas de composición y diseño. |9
+|RA8 |Realizas operaciones de gestión del correo y la agenda electrónica, relacionando necesidades de uso con su configuración. |10
+|RA9 |Aplicas técnicas de soporte en el uso de aplicaciones, identificando y resolviendo incidencias. |1, 8 y 11
 |===
 
 == 5. El proyecto es acumulativo

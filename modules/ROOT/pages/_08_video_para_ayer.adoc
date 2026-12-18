@@ -1,5 +1,10 @@
 = Tema 8 · Necesitamos un vídeo para ayer
 
+[NOTE]
+====
+*Resultados de aprendizaje:* xref:guia_alumnado.adoc#ra[RA6] (vídeo; criterios a–e) y xref:guia_alumnado.adoc#ra[RA9] (soporte e incidencias; criterio a).
+====
+
 .CAOS, S.L.
 [NOTE]
 ====

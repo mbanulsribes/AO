@@ -3,6 +3,8 @@
 [NOTE]
 ====
 *Última actualización:* 18 de diciembre de 2026.
+
+*Resultados de aprendizaje:* xref:guia_alumnado.adoc#ra[RA4] (bases de datos; criterios a–h).
 ====
 
 .CAOS, S.L.

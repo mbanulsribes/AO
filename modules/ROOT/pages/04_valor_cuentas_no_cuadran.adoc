@@ -3,6 +3,8 @@
 [NOTE]
 ====
 *Última actualización:* 19 de noviembre de 2026.
+
+*Resultados de aprendizaje:* xref:guia_alumnado.adoc#ra[RA3] (hoja de cálculo; criterios a, b, c y h).
 ====
 
 .CAOS, S.L.

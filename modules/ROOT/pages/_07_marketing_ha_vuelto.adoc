@@ -1,5 +1,10 @@
 = Tema 7 · Marketing ha vuelto a hacerlo
 
+[NOTE]
+====
+*Resultados de aprendizaje:* xref:guia_alumnado.adoc#ra[RA5] (imagen digital; criterios a–e).
+====
+
 .CAOS, S.L.
 [NOTE]
 ====

@@ -3,6 +3,8 @@
 [NOTE]
 ====
 *Última actualización:* 8 de septiembre de 2026, a las 18:30 h.
+
+*Resultados de aprendizaje:* xref:guia_alumnado.adoc#ra[RA1] (instalación de aplicaciones; criterios a–i) y xref:guia_alumnado.adoc#ra[RA9] (soporte e incidencias; criterios b y e).
 ====
 
 .CAOS, S.L.

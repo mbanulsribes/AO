@@ -1,5 +1,10 @@
 = Tema 9 · Mañana viene dirección
 
+[NOTE]
+====
+*Resultados de aprendizaje:* xref:guia_alumnado.adoc#ra[RA7] (presentaciones; criterios a–f).
+====
+
 .CAOS, S.L.
 [NOTE]
 ====

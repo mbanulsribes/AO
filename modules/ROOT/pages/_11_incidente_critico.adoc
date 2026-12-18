@@ -1,5 +1,10 @@
 = Tema 11 · INCIDENTE CRÍTICO
 
+[NOTE]
+====
+*Resultados de aprendizaje:* xref:guia_alumnado.adoc#ra[RA9] (soporte e incidencias; criterios a–h), xref:guia_alumnado.adoc#ra[RA1] (instalación de aplicaciones; criterio i) y xref:guia_alumnado.adoc#ra[RA2] (procesador de textos; criterio f).
+====
+
 .CAOS, S.L.
 [NOTE]
 ====

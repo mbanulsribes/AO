@@ -1,5 +1,10 @@
 = Tema 10 · 243 correos sin leer
 
+[NOTE]
+====
+*Resultados de aprendizaje:* xref:guia_alumnado.adoc#ra[RA8] (correo y agenda; criterios a–g).
+====
+
 .CAOS, S.L.
 [NOTE]
 ====

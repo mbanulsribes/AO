@@ -3,6 +3,8 @@
 [NOTE]
 ====
 *Última actualización:* 8 de septiembre de 2026, a las 22:11 h.
+
+*Resultados de aprendizaje:* xref:guia_alumnado.adoc#ra[RA2] (procesador de textos; criterios a, c y d).
 ====
 
 .CAOS, S.L.
