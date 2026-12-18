@@ -1,0 +1,458 @@
+= Tema 6 · Tenemos 847 clientes y cuatro se llaman igual
+
+[NOTE]
+====
+*Última actualización:* 18 de diciembre de 2026.
+====
+
+.CAOS, S.L.
+[NOTE]
+====
+Ventas tiene su lista de clientes, Facturación tiene otra y los pedidos se apuntan en una tercera hoja escribiendo el nombre del cliente a mano. Ya nadie puede garantizar que los datos sean coherentes.
+
+Trabajaremos en *LliureX 23 con LibreOffice Base* (y Calc para preparar los datos). Conservaremos los archivos recibidos y guardaremos la base de datos en *ODB*.
+====
+
+.Base en valenciano
+[TIP]
+====
+Como en los temas anteriores, todo aparece en castellano y, al lado, el apunte en valenciano: _(val. ...)_. En el apartado 4.10 tienes un pequeño vocabulario de Base en los dos idiomas.
+====
+
+== 🚨 1. Incidencia inicial
+
+Dirección quiere saber qué pedidos tiene pendientes cada cliente, pero nadie se atreve a contestar:
+
+* hay *clientes duplicados*: el mismo cliente aparece dos veces, escrito de forma distinta y con datos que no coinciden;
+* hay *inconsistencias* entre Ventas y Facturación: direcciones diferentes y clientes que solo están en una de las dos listas;
+* hay *cuatro empresas distintas que se llaman «Construcciones García»*;
+* hay *pedidos sin cliente identificable*: en la hoja de pedidos solo pone «Construcciones García», pero ¿cuál de las cuatro?
+
+El problema no se arregla con más cuidado al escribir. Se arregla guardando *cada dato una sola vez* y relacionando las tablas.
+
+*Objetivo:* diseñar y construir una *base de datos relacional* de clientes y pedidos, y usarla para responder preguntas con consultas, formularios e informes.
+
+== 🎯 2. Qué aprenderás
+
+* Distinguir tabla, campo y registro.
+* Identificar entidades y atributos a partir de un problema real.
+* Diseñar tablas y elegir el tipo de cada campo.
+* Elegir claves primarias que identifiquen cada registro sin ambigüedad.
+* Crear relaciones con claves externas y comprender la integridad referencial.
+* Cargar datos desde una hoja de cálculo.
+* Realizar consultas con criterios, cálculos y agrupaciones.
+* Crear formularios para dar de alta y consultar datos.
+* Generar informes.
+* Decidir cuándo conviene una base de datos y cuándo una hoja de cálculo.
+
+== 🛠️ 3. Rescate guiado · Clientes y pedidos
+
+xref:attachment$tema6/01_rescate_y_practica.zip[Descargar materiales del rescate y de la práctica (ZIP)]
+
+=== Paso 1. Preparamos el espacio de trabajo y analizamos el caos
+
+. Extrae el ZIP desde el gestor de archivos de LliureX. Trabaja fuera del archivo comprimido.
+. En `CAOS_SL_Apellido_Nombre/03_Ventas` crea `Tema6`, con `00_Originales`, `01_Trabajo`, `04_Salidas` y `05_Evidencias`.
+. Copia todo el material recibido en `00_Originales`. No lo modifiques.
+. Lee `LEEME.txt` y `datos_control.txt`.
+. Abre `clientes_y_pedidos_2026.ods`. Son las tres hojas que usa hoy la empresa. *No vamos a importarlas*: primero hay que entender qué falla. Responde en `analisis_T6.txt`:
+** ¿Cuántas filas tiene *Clientes (Ventas)* y cuántos clientes distintos hay de verdad? Busca los repetidos (activa el filtro automático y ordena por nombre).
+** Compara *Clientes (Ventas)* con *Clientes (Facturación)*: ¿qué clientes faltan en una de las dos? ¿Coinciden las direcciones?
+** Busca «Construcciones García». ¿Cuántas empresas son? ¿Qué dato las distingue?
+** En la hoja *Pedidos*, el cliente se escribe por su nombre. ¿A qué empresa pertenecen los pedidos de «Construcciones García»? ¿Se puede saber?
+** En *Pedidos*, cada pedido ocupa varias filas (una por producto) y la fecha, el cliente y el estado se repiten en todas. ¿Qué pasa si hay que cambiar el estado de un pedido?
+. Compara tus respuestas con `datos_control.txt`.
+
+.La conclusión del análisis
+[IMPORTANT]
+====
+El *nombre* no sirve para identificar a un cliente: puede escribirse de varias formas y puede repetirse. Necesitamos un *código* que identifique a cada cliente de forma única (`C001`, `C002`…) y que los pedidos guarden ese código, no el nombre. Esa es la idea de la *clave primaria* y la *clave externa*.
+====
+
+=== Paso 2. Entidades y atributos
+
+Antes de crear tablas, identifica *qué cosas existen* en el problema (entidades) y *qué datos describen* cada una (atributos).
+
+[cols="1,3",options="header"]
+|===
+|Entidad |Atributos
+|CLIENTES |código, nombre, CIF, dirección, ciudad, provincia, email
+|PRODUCTOS |código, nombre, categoría, precio
+|PEDIDOS |número, fecha, cliente, estado
+|LINEAS_PEDIDO |pedido, producto, cantidad, precio unitario
+|===
+
+¿Por qué hace falta LINEAS_PEDIDO? Un pedido puede tener varios productos y un producto aparece en muchos pedidos: es una relación *muchos a muchos* (N:M). Una base de datos relacional la resuelve con una *tabla intermedia*: cada fila de LINEAS_PEDIDO dice «en este pedido, este producto, esta cantidad».
+
+TIP: El precio unitario se guarda también en la línea porque el precio del catálogo puede cambiar mañana y el pedido de hoy no debe cambiar con él.
+
+=== Paso 3. Diseño de las tablas
+
+Dibuja en papel (o en LibreOffice Draw) las cuatro tablas con sus campos y une con una línea los campos que se relacionan. Este es el diseño que construiremos:
+
+[cols="2,2,1,3",options="header"]
+|===
+|Tabla · campo |Tipo |Longitud |Notas
+4+|*clientes*
+|`id_cliente` |Texto [VARCHAR] |4 |*Clave primaria*. `C001`, `C002`…
+|`nombre` |Texto [VARCHAR] |60 |Obligatorio. Puede repetirse.
+|`cif` |Texto [VARCHAR] |9 |Obligatorio.
+|`direccion` |Texto [VARCHAR] |80 |
+|`ciudad` |Texto [VARCHAR] |40 |
+|`provincia` |Texto [VARCHAR] |20 |
+|`email` |Texto [VARCHAR] |60 |
+4+|*productos*
+|`id_producto` |Texto [VARCHAR] |5 |*Clave primaria*. `PR-01`…
+|`nombre` |Texto [VARCHAR] |60 |Obligatorio.
+|`categoria` |Texto [VARCHAR] |20 |
+|`precio` |Decimal [DECIMAL] |8, 2 decimales |
+4+|*pedidos*
+|`id_pedido` |Texto [VARCHAR] |6 |*Clave primaria*. `P-0001`…
+|`fecha` |Fecha [DATE] | |
+|`id_cliente` |Texto [VARCHAR] |4 |*Clave externa* → `clientes.id_cliente`. Obligatorio.
+|`estado` |Texto [VARCHAR] |12 |Pendiente, Enviado o Entregado.
+4+|*lineas_pedido*
+|`id_linea` |Entero [INTEGER] | |*Clave primaria*.
+|`id_pedido` |Texto [VARCHAR] |6 |*Clave externa* → `pedidos.id_pedido`. Obligatorio.
+|`id_producto` |Texto [VARCHAR] |5 |*Clave externa* → `productos.id_producto`. Obligatorio.
+|`cantidad` |Entero [INTEGER] | |
+|`precio_unitario` |Decimal [DECIMAL] |8, 2 decimales |
+|===
+
+.Nombres de campo sencillos
+[NOTE]
+====
+Escribe los nombres de tablas y campos *en minúsculas, sin tildes ni espacios* (usa `_`). Así no habrá sorpresas en las consultas. Y respeta exactamente los de la tabla: tendrán que coincidir con las columnas de `datos_para_importar.ods`.
+====
+
+=== Paso 4. Creamos la base de datos y las tablas
+
+. *Archivo > Nuevo > Base de datos* [.small]#(val. _Fitxer > Nou > Base de dades_)#. Elige *Crear una base de datos nueva* [.small]#(val. _Crear una base de dades nova_)# con *Base de datos incorporada: Firebird incrustado* [.small]#(val. _Base de dades incrustada_)# y pulsa *Siguiente*.
+. Marca *No registrar la base de datos* [.small]#(val. _No, no registres la base de dades_)# y *Abrir la base de datos para su edición* [.small]#(val. _Obrir la base de dades per a editar-la_)#. Pulsa *Finalizar* y guárdala como `T6_clientes_Apellido_Nombre.odb` en `01_Trabajo`.
+. En el panel izquierdo elige *Tablas* [.small]#(val. _Taules_)# y después *Crear tabla en modo de diseño…* [.small]#(val. _Crea una taula en vista de disseny..._)#.
+. Escribe cada campo de la tabla `clientes`: *Nombre del campo* [.small]#(val. _Nom del camp_)# y *Tipo de campo* [.small]#(val. _Tipus del camp_)#. Abajo, en las propiedades, ajusta la *Longitud* y, en `id_cliente`, `nombre` y `cif`, pon *Entrada obligatoria: Sí* [.small]#(val. _Entrada requerida_)#.
+. Haz clic derecho sobre el selector de fila (el cuadrito gris a la izquierda) de `id_cliente` y elige *Clave principal* [.small]#(val. _Clau primària_)#. Aparece una llave.
+. Guarda con el nombre `clientes` y cierra la ventana de diseño.
+. Repite con `productos`, `pedidos` y `lineas_pedido`. En `lineas_pedido` deja *Valor automático: No* [.small]#(val. _Valor automàtic_)# en `id_linea`: los números ya vienen en los datos.
+
+TIP: Si Base te pregunta al guardar si quieres crear una clave primaria, es que te has olvidado de marcarla. Responde *No*, vuelve y márcala tú en el campo correcto.
+
+=== Paso 5. Cargamos los datos desde Calc
+
+`datos_para_importar.ods` tiene los mismos datos del caos inicial, ya organizados en cuatro hojas que coinciden con tus tablas. Los pegaremos *añadiéndolos* a las tablas que acabas de crear.
+
+. Abre `datos_para_importar.ods` en Calc. En la hoja `clientes`, selecciona desde `A1` hasta la última fila con datos (incluye los encabezados) y cópialo (*Ctrl + C*).
+. En Base, en *Tablas*, haz clic derecho sobre la tabla `clientes` y elige *Pegar* [.small]#(val. _Apega_)#. Se abre *Copiar tabla* [.small]#(val. _Copia la taula_)#.
+. Elige *Anexar datos* [.small]#(val. _Afig dades_)#, deja el nombre de la tabla `clientes` y marca *Usar la primera fila para los nombres de las columnas* [.small]#(val. _Usa la primera línia com a noms de les columnes_)#. Pulsa *Siguiente*.
+. Comprueba que cada columna de origen va a su campo (mismo nombre y mismo orden) y pulsa *Crear*.
+. Abre la tabla con doble clic y comprueba el número de registros en la barra inferior.
+. Repite en este orden: `productos`, `pedidos` y `lineas_pedido`. Compara los cuatro recuentos con `datos_control.txt`.
+
+.Si Base no deja pegar
+[WARNING]
+====
+Los errores más habituales: un campo de texto demasiado corto (aumenta la *Longitud*), un nombre de campo distinto al de la hoja, un campo obligatorio vacío o una clave primaria repetida. Lee el mensaje, corrige el diseño o el dato y vuelve a pegar.
+====
+
+=== Paso 6. Relaciones e integridad referencial
+
+Una *relación* une la clave externa de una tabla con la clave primaria de otra. Con ella, Base *garantiza* que no existan pedidos de clientes inexistentes: es la *integridad referencial*.
+
+. Cierra las tablas abiertas y elige *Herramientas > Relaciones…* [.small]#(val. _Eines > Relacions..._)#. Añade las cuatro tablas con *Añadir tablas* [.small]#(val. _Afig taules_)#.
+. Arrastra `id_cliente` de `clientes` sobre `id_cliente` de `pedidos`.
+. *Base no deja crear la relación:* hay un pedido cuyo cliente no existe en `clientes`. Base te está protegiendo de un dato imposible.
+. Cierra la ventana de relaciones, abre la tabla `pedidos` y ordénala por `id_cliente`. Al final aparece un código que no existe. Según `datos_control.txt`, Ventas confirma que es un error de tecleo: corrígelo.
+. *Guarda la base de datos, ciérrala y vuelve a abrirla.* Después vuelve a *Herramientas > Relaciones…* y crea la relación. Esta vez sí aparece la línea con `1` en el lado de `clientes` y `n` en el de `pedidos`.
+. Crea también las relaciones `pedidos.id_pedido` → `lineas_pedido.id_pedido` y `productos.id_producto` → `lineas_pedido.id_producto`.
+. Haz doble clic sobre una línea de relación para ver sus opciones: *Opciones de actualización* [.small]#(val. _Opcions d'actualització_)# y *Opciones de eliminación* [.small]#(val. _Opcions de supressió_)#. Deja *Ninguna acción* [.small]#(val. _Cap acció_)#: así Base no deja borrar un cliente que tiene pedidos.
+. Guarda las relaciones.
+. *Prueba la integridad:* abre la tabla `pedidos` y añade al final un pedido `P-0099` del cliente `C999`. Base lo rechaza. Pulsa *Esc* para descartarlo.
+
+TIP: Si después de corregir el dato la relación sigue sin crearse, casi siempre es porque Base todavía no ha guardado el cambio. Guardar, cerrar y volver a abrir la base de datos lo soluciona.
+
+=== Paso 7. Consultas
+
+Una *consulta* pregunta a la base de datos: elige campos, filtra, ordena, combina tablas y calcula. Se guarda y se puede repetir cada semana con los datos nuevos.
+
+==== Consulta 1 · Pedidos pendientes de clientes de Valencia
+
+. En el panel izquierdo elige *Consultas* [.small]#(val. _Consultes_)# y *Crear consulta en modo de diseño…* [.small]#(val. _Crea una consulta en vista de disseny..._)#.
+. Añade las tablas `clientes` y `pedidos`. La línea de la relación aparece sola.
+. Haz doble clic en estos campos para llevarlos a la cuadrícula: `clientes.nombre`, `pedidos.id_pedido`, `pedidos.fecha`, `pedidos.estado` y `clientes.ciudad`.
+. En la fila *Criterio* [.small]#(val. _Criteri_)#: escribe `'Valencia'` en `ciudad` y `'Pendiente'` en `estado`. Desmarca *Visible* en `ciudad`.
+. En la fila *Orden* [.small]#(val. _Ordenació_)# de `fecha`, elige *ascendente* [.small]#(val. _ascendent_)#.
+. Ejecuta la consulta con *F5* o el botón *Ejecutar consulta* [.small]#(val. _Executa la consulta_)#. Compara con `datos_control.txt`.
+. Guárdala como `Pendientes_Valencia`.
+
+.Mayúsculas y tildes cuentan
+[IMPORTANT]
+====
+En los criterios, `'valencia'` no es `'Valencia'` y `'Pendiente '` (con espacio) no es `'Pendiente'`. Si una consulta devuelve 0 filas, revisa primero cómo has escrito el criterio. Dos criterios en la *misma* fila de criterio se unen con *Y*; en filas distintas (*o*), con *O*.
+====
+
+==== Consulta 2 · Total de cada pedido
+
+El total de un pedido no está guardado en ninguna tabla: se calcula a partir de sus líneas.
+
+. Crea una consulta nueva con `pedidos` y `lineas_pedido`.
+. Lleva `pedidos.id_pedido` a la cuadrícula y, en la fila *Función* [.small]#(val. _Funció_)#, elige *Agrupar* [.small]#(val. _Grup_)#.
+. En la siguiente columna vacía, escribe en la fila *Campo* [.small]#(val. _Camp_)#: `"cantidad" * "precio_unitario"`. En *Alias* [.small]#(val. _Àlies_)# escribe `total` y en *Función*, *Suma*.
+. Ejecuta. Cada pedido aparece una sola vez con su total. Comprueba el de `P-0001`.
+. Guárdala como `Total_por_pedido`.
+
+==== Consulta 3 · Importe por cliente
+
+. Crea una consulta con `clientes`, `pedidos` y `lineas_pedido`.
+. `clientes.id_cliente` y `clientes.nombre` con *Agrupar*; el campo calculado `"cantidad" * "precio_unitario"` con alias `total`, *Suma* y orden *descendente*.
+. Ejecuta y guárdala como `Importe_por_cliente`. Las cuatro «Construcciones García» aparecen por separado: las distingue su código, no su nombre.
+
+==== Consulta 4 · Las cuatro «Construcciones García»
+
+Crea una consulta solo con `clientes`: campos `id_cliente`, `nombre`, `cif` y `ciudad`, con el criterio `'Construcciones García'` en `nombre`. Guárdala como `Clientes_Garcia`. Ahora ya puedes contestar a la pregunta del paso 1: cada pedido sabe a qué empresa pertenece porque guarda su `id_cliente`.
+
+=== Paso 8. Formularios
+
+Un *formulario* es una pantalla para consultar y dar de alta datos sin tocar la tabla directamente.
+
+. Elige *Formularios* [.small]#(val. _Formularis_)# y *Crear un formulario mediante el asistente…* [.small]#(val. _Crea un formulari utilitzant l'auxiliar..._)#.
+. *Tabla:* `clientes`. Pasa todos los campos a la derecha con `>>`.
+. Marca *Agregar subformulario* [.small]#(val. _Afig un subformulari_)# y elige *Subformulario basado en relación existente* [.small]#(val. _Subformulari basat en una relació existent_)#: `pedidos`. Pasa sus campos.
+. Disposición: el formulario principal *En columnas - Etiquetas a la izquierda* [.small]#(val. _En columnes - Etiquetes a l'esquerra_)# y el subformulario *Como hoja de datos* [.small]#(val. _Com a full de dades_)#.
+. Termina el asistente con el nombre `Clientes_y_pedidos`.
+. Recorre los clientes con la *Barra de navegación* [.small]#(val. _Barra de navegació_)# de abajo: para cada cliente aparecen solo sus pedidos. Busca las cuatro «Construcciones García» y comprueba sus pedidos.
+. *Alta:* da de alta un cliente nuevo (`C037`) desde el formulario. Comprueba después en la tabla que se ha guardado.
+
+=== Paso 9. Informes
+
+Un *informe* presenta la información preparada para leer, imprimir o enviar.
+
+. Elige *Informes* [.small]#(val. _Informes_)# y *Crear un informe mediante el asistente…* [.small]#(val. _Crea un informe utilitzant l'auxiliar..._)#.
+. Origen: la consulta `Importe_por_cliente`. Pasa los campos, pon como título «Importe por cliente · septiembre–noviembre 2026» y elige un diseño sencillo.
+. Guarda el informe como `Informe_importe_por_cliente`, ábrelo y expórtalo a PDF en `04_Salidas`.
+
+.Si el asistente de informes no se abre
+[NOTE]
+====
+El asistente de informes de Base necesita *Java*. Si en tu equipo no se abre o aparece el aviso de que falta el *Generador de informes*, haz el informe en Writer:
+
+. Abre un documento nuevo de Writer y activa *Ver > Orígenes de datos* (*Ctrl + Mayús + F4*) [.small]#(val. _Visualitza > Fonts de dades_)#.
+. Despliega tu base de datos, entra en *Consultas* y arrastra `Importe_por_cliente` al documento.
+. En *Insertar columnas de base de datos* [.small]#(val. _Insereix columnes de base de dades_)# elige *Insertar datos como: Tabla* [.small]#(val. _Insereix les dades com: Taula_)#, pasa todos los campos y acepta.
+. Añade el título y la fecha, y expórtalo a PDF en `04_Salidas`.
+
+Si cambian los datos, el informe de Writer no se actualiza solo: vuelve a insertar la consulta.
+====
+
+=== Paso 10. ¿Base de datos u hoja de cálculo?
+
+Vuelve a las cuatro incidencias del principio. En `analisis_T6.txt` escribe, para cada una, qué parte de la base de datos la resuelve:
+
+* clientes duplicados → …
+* inconsistencias entre listas → …
+* cuatro empresas con el mismo nombre → …
+* pedidos sin cliente identificable → …
+
+Termina con una frase: ¿cuándo seguirías usando una hoja de cálculo en CAOS, S.L.?
+
+== 📚 4. Lo que necesitas saber
+
+=== 4.1 Tabla, campo y registro
+
+* *Tabla*: conjunto de registros del mismo tipo (todos los clientes).
+* *Campo*: una característica de esos registros (el email). En la tabla es una columna.
+* *Registro*: un elemento concreto (un cliente). En la tabla es una fila.
+
+Ejemplo: en `clientes`, `email` es un campo y «Hotel Albufera» con todos sus datos es un registro.
+
+=== 4.2 Entidades y atributos
+
+Antes de crear tablas, identifica:
+
+* *qué cosas existen* en el problema: clientes, productos, pedidos… (entidades);
+* *qué datos describen* cada cosa: nombre, CIF, fecha, estado… (atributos);
+* *cómo se relacionan*: un cliente hace pedidos; un pedido contiene productos.
+
+Una regla útil: si un dato se repite en muchas filas (el nombre y la dirección del cliente en cada línea de pedido), probablemente pertenece a otra entidad y debe ir en otra tabla.
+
+=== 4.3 Clave primaria
+
+La *clave primaria* identifica cada registro de forma única. Una buena clave es:
+
+* *única*: no puede haber dos registros con el mismo valor;
+* *estable*: no cambia con el tiempo;
+* *no ambigua*: no depende de cómo se escriba.
+
+El nombre no sirve (hay cuatro «Construcciones García»). El email tampoco es buena idea: cambia. Por eso usamos un código (`C001`) o un número automático.
+
+=== 4.4 Clave externa
+
+Una *clave externa* es un campo que guarda la clave primaria de otra tabla para relacionarlas.
+
+[source,text]
+----
+pedidos.id_cliente  ->  clientes.id_cliente
+----
+
+El pedido no guarda el nombre ni la dirección del cliente: guarda solo su código. Si el cliente cambia de dirección, se cambia en un único sitio.
+
+=== 4.5 Relaciones
+
+[cols="1,3",options="header"]
+|===
+|Tipo |Ejemplo
+|*1:1* |Un empleado tiene una ficha de acceso, y cada ficha es de un empleado. Poco frecuente: a menudo puede ir todo en la misma tabla.
+|*1:N* |Un cliente puede tener muchos pedidos, pero cada pedido pertenece a un solo cliente.
+|*N:M* |Un pedido puede contener muchos productos y un producto aparece en muchos pedidos. Se resuelve con una *tabla intermedia* (`lineas_pedido`), que convierte la N:M en dos relaciones 1:N.
+|===
+
+=== 4.6 Integridad referencial
+
+La *integridad referencial* impide relaciones imposibles:
+
+* no se puede crear un pedido para el cliente `C999` si ese cliente no existe;
+* no se puede borrar un cliente que tiene pedidos (con *Ninguna acción*);
+* no se puede crear la relación si ya hay datos que la incumplen: primero hay que corregirlos.
+
+Las opciones en cascada (*Actualización en cascada*, *Eliminar en cascada*) cambian o borran automáticamente los registros relacionados. Úsalas solo si sabes exactamente lo que quieres: borrar un cliente en cascada borraría también todos sus pedidos.
+
+=== 4.7 Base de datos frente a hoja de cálculo
+
+[cols="1,1",options="header"]
+|===
+|Hoja de cálculo |Base de datos
+|Cálculos, análisis, simulaciones y gráficos. |Muchos datos relacionados entre sí.
+|Una persona trabaja con una tabla. |Varias personas o departamentos usan los mismos datos.
+|Los errores de escritura no se pueden impedir del todo. |Claves, tipos y relaciones impiden datos imposibles.
+|Repetir datos es fácil (y peligroso). |Cada dato se guarda una sola vez.
+|Preguntas puntuales. |Consultas guardadas que se repiten.
+|===
+
+No compiten: es habitual guardar los datos en una base de datos y llevar el resultado de una consulta a Calc para analizarlo o hacer un gráfico.
+
+=== 4.8 Consultas
+
+Una consulta recupera información según criterios. En la vista de diseño, cada fila de la cuadrícula tiene una función:
+
+[cols="1,1,3",options="header"]
+|===
+|Fila |Valenciano |Para qué sirve
+|Campo |Camp |El campo o el cálculo (`"cantidad" * "precio_unitario"`).
+|Alias |Àlies |El nombre que verá quien lea el resultado.
+|Tabla |Taula |La tabla de la que sale el campo.
+|Orden |Ordenació |Ascendente o descendente.
+|Visible |Visible |Si se muestra o solo se usa para filtrar.
+|Función |Funció |*Agrupar*, *Suma* y otras funciones de resumen.
+|Criterio |Criteri |La condición (`'Valencia'`, `> 300`).
+|o |O |Condiciones alternativas (se unen con O).
+|===
+
+Cuando se *agrupa*, cada grupo da una sola fila. Un criterio sobre un campo con *Suma* filtra los *grupos* (por ejemplo, pedidos cuyo total supera 300 €), no las líneas.
+
+=== 4.9 Formularios e informes
+
+* *Formulario:* pantalla para introducir y consultar datos. Con un *subformulario* se ven a la vez un registro y sus registros relacionados (un cliente y sus pedidos).
+* *Informe:* documento preparado para leer, imprimir o distribuir, normalmente a partir de una consulta.
+
+=== 4.10 Uso de IA y vocabulario de Base
+
+La IA puede ayudarte a revisar un diseño de tablas o a entender un mensaje de error. Desconfía si te propone escribir SQL a mano para todo: en este tema trabajamos con la vista de diseño. Y recuerda que no conoce tus datos: las cifras salen de *tu* base de datos.
+
+[cols="1,1",options="header"]
+|===
+|Castellano |Valenciano
+|Base de datos |Base de dades
+|Tabla · campo · registro |Taula · camp · registre
+|Clave principal |Clau primària
+|Consulta |Consulta
+|Formulario · subformulario |Formulari · subformulari
+|Informe |Informe
+|Relaciones |Relacions
+|Entrada obligatoria |Entrada requerida
+|Valor automático |Valor automàtic
+|Criterio |Criteri
+|Agrupar · Suma |Grup · Suma
+|===
+
+== 🏋️ 5. Practica
+
+=== Ahora tú · Proveedores y compras
+
+*Tiempo orientativo: 90–120 minutos.* Compras apunta todo en una sola hoja: `compras_proveedores.ods`. Cada fila repite el nombre, el CIF, el teléfono y la población del proveedor. Conviértela en una base de datos.
+
+. *Análisis:* identifica las entidades y sus atributos. Escribe el diseño de las tablas `proveedores` y `compras` con sus campos, tipos y claves. ¿Qué relación hay entre ellas?
+. *Preparación en Calc:* crea una hoja `proveedores` con un proveedor por fila. Copia las columnas del proveedor y quita las repeticiones con *Datos > Más filtros > Filtro estándar…* y, en *Opciones*, *Sin duplicados* [.small]#(val. _Sense duplicacions_)#. Revisa el resultado: algunas filas se repiten porque el mismo proveedor está escrito de forma distinta. Deja un solo registro por proveedor y dale un código (`PV01`…).
+. Crea la hoja `compras` con el código del proveedor en lugar de sus datos. Usa `BUSCARV` del Tema 5 para buscar el código a partir del nombre.
+. *Base de datos:* crea `T6_compras_Apellido_Nombre.odb`, las dos tablas con sus claves, carga los datos y crea la relación.
+. *Consulta:* compras de noviembre de 2026 de más de 500 €, con el nombre del proveedor. En el criterio de la fecha puedes usar `BETWEEN '2026-11-01' AND '2026-11-30'` (año-mes-día, entre comillas simples).
+. *Formulario:* alta de proveedores, con sus compras como subformulario. Da de alta un proveedor nuevo.
+. Comprueba las cifras con `datos_control.txt`.
+
+==== Primero tú; después, revisión con IA
+
+Resuelve la práctica sin IA. Después, si la profesora lo autoriza, puedes pedir una revisión de tu *diseño* (no de los datos). Ejemplo: «Tengo una tabla de proveedores (código, nombre, CIF, teléfono, población) y otra de compras (número, fecha, código de proveedor, concepto, importe, estado). ¿Ves algún problema en las claves o en la relación? No me des la solución, dime qué revisar». Anota la consulta y lo que cambiaste.
+
+=== Ejercicio 2 · ¿Qué relación es?
+
+Para cada pareja, di si la relación es 1:1, 1:N o N:M y, si es N:M, qué tabla intermedia crearías: alumnado y módulos; tutor y grupo; cliente y facturas; libro y autores; empleado y número de la seguridad social.
+
+=== Ejercicio 3 · Encuentra el fallo
+
+Una compañera propone una tabla `pedidos` con los campos `nombre_cliente`, `direccion_cliente`, `producto1`, `producto2`, `producto3` y `total`. Explica en cinco líneas qué problemas tendrá y cómo lo diseñarías tú.
+
+== 🔥 6. Nueva incidencia · «Lo pediré cada semana»
+
+xref:attachment$tema6/02_nueva_incidencia.zip[Descargar la nueva incidencia (ZIP)]
+
+*Tiempo orientativo: 40–50 minutos.* Dirección escribe:
+
+____
+Necesito todos los pedidos pendientes de clientes de Valencia cuyo total sea superior a 300 €. Y no me lo busquéis fila por fila: lo pediré cada semana.
+____
+
+. Lee `solicitud.txt`.
+. Trabaja sobre la base de datos del rescate, con las relaciones creadas.
+. Diseña una consulta que combine clientes, pedidos y líneas; agrupe por pedido y cliente; sume el total y filtre los grupos de más de 300 €.
+. Guárdala con el nombre que pide la solicitud y comprueba el resultado con `datos_control.txt`.
+. Redacta un ticket breve: tablas usadas, criterios, número de pedidos y por qué uno de los pendientes de Valencia no aparece.
+
+Conserva la base de datos y el ticket para revisar en clase.
+
+=== Ensayo del vídeo
+
+Ensaya una demostración de 3–5 minutos con la herramienta de grabación de LliureX 23. Muestra el diseño de una tabla con su clave primaria, la ventana de relaciones, el rechazo de un pedido para un cliente inexistente, una consulta con criterios y el formulario con subformulario. No necesitas mostrar la cara ni editar el vídeo.
+
+== 🔒 7. Ticket cerrado · Evaluable
+
+La actividad se realizará y entregará en *Aules*. El enunciado indicará fecha, variante y criterios.
+
+Será *individual y sin IA*, con consulta de apuntes y de la ayuda de LibreOffice. Cada persona recibirá un mini caso distinto (otra empresa, otras entidades y otras preguntas).
+
+Deberás entregar la base de datos (`.odb`) con:
+
+* el diseño de las tablas, con tipos y claves primarias;
+* las relaciones;
+* las consultas pedidas;
+* un formulario;
+* un informe (o su alternativa en Writer exportada a PDF).
+
+El enunciado indicará si hay que grabar vídeo.
+
+Se evalúan: análisis de entidades y atributos, diseño de tablas y claves, relaciones e integridad, carga de datos, consultas, formulario, informe y justificación de las decisiones.
+
+== ✅ 8. Comprueba que sabes…
+
+* [ ] Distingo tabla, campo y registro.
+* [ ] Identifico entidades y atributos en un problema real.
+* [ ] Elijo una clave primaria única, estable y no ambigua.
+* [ ] Entiendo para qué sirve una clave externa.
+* [ ] Distingo relaciones 1:1, 1:N y N:M, y resuelvo una N:M con una tabla intermedia.
+* [ ] Entiendo la integridad referencial y sé por qué Base rechaza un dato.
+* [ ] Cargo datos desde Calc en tablas ya diseñadas.
+* [ ] Construyo consultas con criterios, cálculos y agrupaciones.
+* [ ] Creo formularios con subformulario e informes.
+* [ ] Sé explicar cuándo conviene una base de datos y cuándo una hoja de cálculo.
+
+.Ayuda de LibreOffice
+* https://help.libreoffice.org/latest/es/text/sdatabase/main.html[LibreOffice Base].
+* https://help.libreoffice.org/latest/es/text/sdatabase/02010100.html[Diseño de consultas].
+* https://help.libreoffice.org/latest/es/text/sdatabase/05020000.html[Relaciones].
