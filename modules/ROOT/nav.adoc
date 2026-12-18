@@ -6,3 +6,4 @@
 ** xref:03_documentos_que_trabajan_solos.adoc[Tema 3 · Documentos que trabajan solos]
 ** xref:04_valor_cuentas_no_cuadran.adoc[Tema 4 · +#¡VALOR!+: las cuentas no cuadran]
 ** xref:05_datos_sin_significado.adoc[Tema 5 · Tenemos datos, pero nadie sabe qué significan]
+** xref:06_847_clientes.adoc[Tema 6 · Tenemos 847 clientes y cuatro se llaman igual]
